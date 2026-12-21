@@ -40,6 +40,12 @@ The most relevant 30 percent is shortened instead. It keeps its first and last l
 - your newest message
 - results of the `skill` tool, and reads of `SKILL.md` files
 
+### Shake automatically
+
+With `"auto": true` in the settings, `elide` also runs when the context crosses Pi's compaction threshold (the model's window minus `compaction.reserveTokens`). It applies only when it frees enough room, at least 4,000 tokens and down to 80 percent of the threshold. Otherwise Pi compacts as usual, with the full originals.
+
+An automatic shake protects the most recent 16,000 tokens, or `protectTokens` if that is larger. It also leaves the reasoning and tool calls of the current turn alone. Changes to `auto` apply after `/reload`.
+
 ## Good to know
 
 - **Session history stays complete.** A shake adds context edits to the session file and never changes earlier entries. To undo one, use `/tree` to go back to a point before it.
@@ -55,6 +61,7 @@ Optional, in `~/.pi/agent/pi-shake.json`:
 
 ```json
 {
+  "auto": true,
   "protectTokens": 8000,
   "protectedTools": ["memory_search"]
 }
@@ -62,6 +69,7 @@ Optional, in `~/.pi/agent/pi-shake.json`:
 
 | Key | Default | Meaning |
 |---|---|---|
+| `auto` | `false` | Shake when the context crosses Pi's compaction threshold |
 | `protectTokens` | `4000` | Recent tokens that `elide` leaves alone |
 | `protectedTools` | `[]` | Tools whose results `elide` leaves alone, in addition to `skill` |
 

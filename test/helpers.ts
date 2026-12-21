@@ -2,7 +2,7 @@ import type { AssistantMessage, ToolCall, ToolResultMessage, UserMessage } from 
 import { SessionManager } from "@earendil-works/pi-coding-agent";
 import type { ScanOptions } from "../src/regions.ts";
 
-export const SCAN: ScanOptions = { cwd: "/project", protectTokens: 0, protectedTools: new Set(["skill"]) };
+export const SCAN: ScanOptions = { cwd: "/project", protectTokens: 0, protectedTools: new Set(["skill"]), openTurn: false };
 
 export const user = (content: UserMessage["content"]): UserMessage => ({ role: "user", content, timestamp: 1 });
 

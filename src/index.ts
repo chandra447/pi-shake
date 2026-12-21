@@ -1,9 +1,10 @@
-import { type ExtensionAPI, type ExtensionCommandContext, getAgentDir } from "@earendil-works/pi-coding-agent";
+import { type ExtensionAPI, type ExtensionCommandContext, type ExtensionContext, getAgentDir, SettingsManager } from "@earendil-works/pi-coding-agent";
 import { Text } from "@earendil-works/pi-tui";
 import * as Effect from "effect/Effect";
+import { autoShake } from "./auto-shake.ts";
 import { makeRecoveryStore, RecoveryStore } from "./recovery-store.ts";
 import { parseMode, SHAKE_MODES, type ShakeMode } from "./report.ts";
-import { DEFAULT_SETTINGS, loadSettings } from "./settings.ts";
+import { DEFAULT_SETTINGS, loadSettings, type ShakeSettings } from "./settings.ts";
 import { shake } from "./shake.ts";
 import { makeShakeSession, MARKER_TYPE, type ShakeMarker, ShakeSession } from "./shake-session.ts";
 
@@ -13,19 +14,22 @@ const MODE_DESCRIPTIONS: Record<ShakeMode, string> = {
   thinking: "All assistant reasoning",
 };
 
+const settingsOrDefaults = (agentDir: string, ctx: ExtensionContext) =>
+  loadSettings(agentDir).pipe(
+    Effect.catch((error) => {
+      ctx.ui.notify(error.message, "warning");
+      return Effect.succeed(DEFAULT_SETTINGS);
+    }),
+  );
+
 const runCommand = Effect.fn("pi-shake.command")(function* (args: string, ctx: ExtensionCommandContext, agentDir: string) {
   const mode = parseMode(args);
   if (!mode) {
     ctx.ui.notify(`Unknown /shake mode "${args.trim()}". Use ${SHAKE_MODES.join(", ")}.`, "warning");
     return;
   }
-  const settings = yield* loadSettings(agentDir).pipe(
-    Effect.catch((error) => {
-      ctx.ui.notify(error.message, "warning");
-      return Effect.succeed(DEFAULT_SETTINGS);
-    }),
-  );
-  yield* shake(mode, { ...settings, cwd: ctx.cwd }).pipe(
+  const settings = yield* settingsOrDefaults(agentDir, ctx);
+  yield* shake(mode, { ...settings, cwd: ctx.cwd, openTurn: false }).pipe(
     Effect.match({
       onSuccess: (message) => ctx.ui.notify(message, "info"),
       onFailure: (error) =>
@@ -52,6 +56,45 @@ export default function piShake(pi: ExtensionAPI): void {
         ),
       );
     },
+  });
+
+  let auto: { readonly settings: ShakeSettings; readonly piSettings: SettingsManager } | undefined;
+
+  pi.on("session_start", async (_event, ctx) => {
+    const agentDir = getAgentDir();
+    const settings = await Effect.runPromise(settingsOrDefaults(agentDir, ctx));
+    auto = settings.auto
+      ? { settings, piSettings: SettingsManager.create(ctx.cwd, agentDir, { projectTrusted: ctx.isProjectTrusted() }) }
+      : undefined;
+  });
+
+  // Pi checks its compaction threshold after this event, so freeing enough room here avoids a summary.
+  pi.on("turn_end", async (event, ctx) => {
+    if (!auto || event.outcome !== "completed") return;
+    const usage = ctx.getContextUsage();
+    if (!usage || usage.tokens === null) return;
+    const threshold = usage.contextWindow - auto.piSettings.getCompactionSettings(ctx.model).reserveTokens;
+    if (usage.tokens <= threshold) return;
+
+    const drafts = await Effect.runPromise(
+      autoShake({
+        // Entries that other handlers only proposed so far cannot be edited.
+        entries: event.context.contextEntries.filter((entry) => ctx.sessionManager.getEntry(entry.sourceEntry.id)),
+        usedTokens: usage.tokens,
+        threshold,
+        settings: auto.settings,
+        cwd: ctx.cwd,
+      }).pipe(
+        Effect.provideService(RecoveryStore, makeRecoveryStore(getAgentDir(), ctx.sessionManager.getSessionId())),
+        Effect.catch((error) => {
+          ctx.ui.notify(error.message, "warning");
+          return Effect.succeed(undefined);
+        }),
+      ),
+    );
+    if (!drafts) return;
+    ctx.ui.notify(drafts.message, "info");
+    return { entries: [...event.entries, ...drafts.entries] };
   });
 
   pi.registerEntryRenderer<ShakeMarker>(MARKER_TYPE, (entry, { expanded }, theme) => {

@@ -119,12 +119,13 @@ test("settings: defaults, custom values and named problems", async () => {
   const load = () => Effect.runPromise(loadSettings(agentDir).pipe(Effect.match({ onSuccess: (s) => s, onFailure: (e) => e.message })));
   const path = join(agentDir, "pi-shake.json");
   assert.equal(existsSync(path), false);
-  assert.deepEqual(await load(), { protectTokens: 4_000, protectedTools: new Set(["skill"]) });
-  await writeFile(path, '{"protectTokens": 9, "protectedTools": ["memory_search"]}');
-  assert.deepEqual(await load(), { protectTokens: 9, protectedTools: new Set(["skill", "memory_search"]) });
+  assert.deepEqual(await load(), { protectTokens: 4_000, protectedTools: new Set(["skill"]), auto: false });
+  await writeFile(path, '{"protectTokens": 9, "protectedTools": ["memory_search"], "auto": true}');
+  assert.deepEqual(await load(), { protectTokens: 9, protectedTools: new Set(["skill", "memory_search"]), auto: true });
   for (const [content, problem] of [
     ['{"protectTokens": -1}', "protectTokens"],
     ['{"protectedTools": "bash"}', "protectedTools"],
+    ['{"auto": "yes"}', "auto"],
     ["[]", "JSON object"],
     ["{", "JSON"],
   ] as const) {

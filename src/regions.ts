@@ -66,6 +66,11 @@ export interface ScanOptions {
   readonly cwd: string;
   readonly protectTokens: number;
   readonly protectedTools: ReadonlySet<string>;
+  /**
+   * The model still has to answer the newest user message. Providers then need the assistant
+   * messages since that message unchanged, reasoning included.
+   */
+  readonly openTurn: boolean;
 }
 
 interface OwnedCall {
@@ -197,7 +202,8 @@ export function findRegions(entries: readonly ProjectedEntry[], options: ScanOpt
           ? { ...common, kind: "result", tokens, original: text, title, stale: stale.has(entryId) }
           : undefined;
 
-      const callTokens = owner ? estimateTextTokens(JSON.stringify(owner.call.arguments)) : 0;
+      const callIsFixed = options.openTurn && index > newestUser;
+      const callTokens = owner && !callIsFixed ? estimateTextTokens(JSON.stringify(owner.call.arguments)) : 0;
       if (owner && callTokens >= MIN_CALL_INPUT_TOKENS && message.content.every((block) => block.type === "text")) {
         regions.push({
           ...common,
@@ -216,6 +222,7 @@ export function findRegions(entries: readonly ProjectedEntry[], options: ScanOpt
     }
 
     if (message.role === "assistant") {
+      if (options.openTurn && index > newestUser) continue;
       const thinking = thinkingRegion(entryId, index, message);
       if (thinking) regions.push(thinking);
     }

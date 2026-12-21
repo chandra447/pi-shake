@@ -12,6 +12,7 @@ function run(manager: SessionManager, scan = SCAN, mode: ShakeMode = "elide") {
     mode,
     entries: manager.buildSessionProjection().entries,
     scan,
+    contextTokens: 10_000,
     recoveryPath: "~/r.txt",
   });
   if (prepared.kind === "changes") {
@@ -204,7 +205,7 @@ test("thinking mode keeps provider-bound reasoning and reports it", () => {
   const { prepared, messages } = run(manager, SCAN, "thinking");
   assert.equal(
     prepared.message,
-    "Shook 1 thinking block, ~100 tokens freed; 2 thinking blocks kept because the provider needs them to continue.",
+    "~10k → ~9.9k tokens (100 freed, 1%); 2 thinking blocks kept because the provider needs them to continue",
   );
   const lengths = messages.map((message) => (message.role === "assistant" ? message.content.length : 0));
   assert.deepEqual(lengths, [0, 1, 2, 2]);
@@ -215,7 +216,7 @@ test("images mode swaps every image for a marker and keeps text", () => {
   const manager = sessionOf(user([text("look"), image]), assistant([call("a", "shot", {})]), result("a", "shot", [text("saved"), image]));
   const { prepared, texts } = run(manager, SCAN, "images");
   assert.deepEqual(texts, ["look\n[image shaken]", "", "saved\n[image shaken]"]);
-  assert.match(prepared.message, /^Shook 2 images, ~\d+ tokens freed\.$/);
+  assert.match(prepared.message, /^~10k → ~7\.6k tokens \(2\.4k freed, 24%\)$/);
   assert.equal(run(manager, SCAN, "images").prepared.kind, "nothing");
 });
 

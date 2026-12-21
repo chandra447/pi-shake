@@ -20,6 +20,12 @@ pi install git:github.com/chandra447/pi-shake
 | `/shake images` | Every image |
 | `/shake thinking` | All assistant reasoning |
 
+Each shake leaves one line in the transcript. The model never sees it:
+
+```text
+◇ ~92k → ~74k tokens (18k freed, 20%)
+```
+
 `elide` replaces most of what it finds with a placeholder, which tells the model how to read the original back:
 
 ```text

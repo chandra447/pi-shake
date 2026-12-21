@@ -13,16 +13,17 @@ export const shake = Effect.fn("pi-shake.shake")(
     const store = yield* RecoveryStore;
     const snapshot = yield* session.snapshot;
     const slot = yield* store.allocate;
-    const prepared = prepareShake({ mode, entries: snapshot.entries, scan, recoveryPath: slot.displayPath });
+    const prepared = prepareShake({ mode, entries: snapshot.entries, contextTokens: snapshot.contextTokens, scan, recoveryPath: slot.displayPath });
     if (prepared.kind === "nothing") return prepared.message;
 
-    const { edits, message, recoveryText, tokensFreed } = prepared;
+    const { edits, message, recoveryText, tokensBefore, tokensAfter } = prepared;
+    const marker = { mode, message, tokensBefore, tokensAfter };
     if (recoveryText === undefined) {
-      yield* session.apply(snapshot, edits, { mode, message, tokensFreed });
+      yield* session.apply(snapshot, edits, marker);
       return message;
     }
     const saved = yield* store.save(slot, recoveryText);
-    yield* session.apply(snapshot, edits, { mode, message, tokensFreed, recoveryPath: slot.displayPath }).pipe(
+    yield* session.apply(snapshot, edits, { ...marker, recoveryPath: slot.displayPath }).pipe(
       Effect.tapError((error) => (error._tag === "EditFailed" && error.applied > 0 ? saved.keep : Effect.void)),
     );
     yield* saved.keep;

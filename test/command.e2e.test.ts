@@ -36,7 +36,7 @@ test("/shake in a real session: the next request holds placeholders and the mode
   assert.ok(requests[1]?.includes(original));
 
   await pi.session.prompt("/shake");
-  assert.match(pi.notices.at(-1)?.message ?? "", /^Shook 1 tool result, ~\d+ tokens freed\.$/);
+  assert.match(pi.notices.at(-1)?.message ?? "", /^~[\d.]+k → ~[\d.]+k? tokens \([\d.]+k? freed, \d+%\)$/);
 
   await pi.session.prompt("and again");
   const last = requests.at(-1) ?? [];

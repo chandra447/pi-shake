@@ -1,24 +1,31 @@
 /** Reads the model context of the current Pi session and applies edits to it. */
-import type { ContextEditEntry, ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { type ContextEditEntry, estimateTokens, type ExtensionAPI, type ExtensionContext } from "@earendil-works/pi-coding-agent";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import { AgentBusy, EditFailed, EditsUnsupported, errorText, SessionChanged } from "./errors.ts";
 import type { ContextEdit, ProjectedEntry } from "./messages.ts";
-import type { ShakeMode } from "./report.ts";
+import type { ShakeMode, ShakeSize } from "./report.ts";
 
 export const MARKER_TYPE = "pi-shake";
 
 /** Transcript marker. Pi never sends custom entries to the model. */
-export interface ShakeMarker {
+export interface ShakeMarker extends ShakeSize {
   readonly mode: ShakeMode;
   readonly message: string;
-  readonly tokensFreed: number;
   readonly recoveryPath?: string;
 }
 
 export interface SessionSnapshot {
   readonly leafId: string | null;
   readonly entries: readonly ProjectedEntry[];
+  readonly contextTokens: number;
+}
+
+/** Context size from text length, for when Pi has no figure yet, such as right after a compaction. */
+export function estimateContextTokens(entries: readonly ProjectedEntry[]): number {
+  let tokens = 0;
+  for (const entry of entries) for (const message of entry.messages) tokens += estimateTokens(message);
+  return tokens;
 }
 
 export class ShakeSession extends Context.Service<
@@ -45,7 +52,7 @@ function canEditContext(manager: object): manager is ContextEditor {
 
 export function makeShakeSession(
   pi: Pick<ExtensionAPI, "appendEntry">,
-  ctx: Pick<ExtensionContext, "isIdle" | "sessionManager">,
+  ctx: Pick<ExtensionContext, "getContextUsage" | "isIdle" | "sessionManager">,
 ): ShakeSession["Service"] {
   const requireIdle = Effect.suspend(() =>
     ctx.isIdle()
@@ -82,10 +89,14 @@ export function makeShakeSession(
 
   return ShakeSession.of({
     snapshot: requireIdle.pipe(
-      Effect.map(() => ({
-        leafId: ctx.sessionManager.getLeafId(),
-        entries: ctx.sessionManager.buildSessionProjection().entries,
-      })),
+      Effect.map(() => {
+        const { entries } = ctx.sessionManager.buildSessionProjection();
+        return {
+          leafId: ctx.sessionManager.getLeafId(),
+          entries,
+          contextTokens: ctx.getContextUsage()?.tokens ?? estimateContextTokens(entries),
+        };
+      }),
     ),
     apply,
   });

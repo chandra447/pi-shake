@@ -24,7 +24,7 @@ const files = (session: string) => readdir(join(agentDir, "pi-shake", session)).
 function run(manager: SessionManager, id: string, options: { dir?: string; idle?: () => boolean; beforeApply?: () => void } = {}) {
   const session = makeShakeSession(
     { appendEntry: (type, data) => void manager.appendCustomEntry(type, data) },
-    { isIdle: options.idle ?? (() => true), sessionManager: manager },
+    { isIdle: options.idle ?? (() => true), getContextUsage: () => undefined, sessionManager: manager },
   );
   return Effect.runPromise(
     shake("elide", SCAN).pipe(
@@ -42,7 +42,7 @@ const modelText = (manager: SessionManager) => visibleText(manager.buildSessionP
 
 test("saves the original privately and leaves raw history intact", async () => {
   const manager = oneResult();
-  assert.match((await run(manager, "s1")).message, /^Shook 1 tool result, ~\d+ tokens freed\.$/);
+  assert.match((await run(manager, "s1")).message, /^~\d+ → ~\d+ tokens \(\d+ freed, \d+%\)$/);
   const [name = ""] = await files("s1");
   const path = join(agentDir, "pi-shake", "s1", name);
   assert.equal(readBack(modelText(manager), await readFile(path, "utf8")), log("a"));

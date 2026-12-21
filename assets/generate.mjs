@@ -141,7 +141,7 @@ const ROWS = [
   { who: "bash", w: 340 },
 ];
 
-function panel(live, { x, heading, sub, shakeAt, arrive, full, after, prompt, notes }) {
+function panel(live, { x, heading, sub, shakeAt, arrive, full, after, report, prompt, notes }) {
   const out = [`<rect width="570" height="560" rx="16" fill="${PANEL}" stroke="${LINE}"/>`];
   out.push(`<g transform="translate(52 34) scale(.075)">${mark(live, LOOP, [shakeAt])}</g>`);
   out.push(`<text x="124" y="50" font-size="22" font-weight="700" fill="${PAPER}">${heading}</text><text x="124" y="77" font-size="16" fill="${MUTED}">${sub}</text>`);
@@ -183,18 +183,18 @@ function panel(live, { x, heading, sub, shakeAt, arrive, full, after, prompt, no
 
   // Prompt or status line.
   out.push(`<rect x="28" y="432" width="514" height="42" rx="6" fill="${INK}" stroke="${LINE}"/>`);
+  const swap = (keys) => (live ? track("opacity", LOOP, keys, { step: true }) : "");
   if (prompt) {
     const word = "/shake";
     out.push(`<text x="44" y="459" font-size="19" fill="${MUTED}">&gt;</text>`);
     [...word].forEach((char, i) => {
       const at = 1.2 + i * 0.14;
-      out.push(`<text x="${66 + i * 11.6}" y="459" font-size="19" fill="${PAPER}">${char}${live ? track("opacity", LOOP, [[0, 0], [at, 1], [RESET, 0]], { step: true }) : ""}</text>`);
+      out.push(`<text x="${66 + i * 11.6}" y="459" font-size="19" fill="${PAPER}"${live ? "" : ' opacity="0"'}>${char}${live ? track("opacity", LOOP, [[0, 0], [at, 1], [shakeAt + 0.6, 0]], { step: true }) : ""}</text>`);
     });
   } else {
-    const swap = (keys) => (live ? track("opacity", LOOP, keys, { step: true }) : "");
     out.push(`<text x="44" y="459" font-size="17" fill="${MUTED}"${live ? "" : ' opacity="0"'}>agent working…${swap([[0, 1], [shakeAt + 0.6, 0], [RESET, 1]])}</text>`);
-    out.push(`<text x="44" y="459" font-size="17" fill="${CREAM}">Auto-shake: Shook 4 tool results${swap([[0, 0], [shakeAt + 0.6, 1], [RESET, 0]])}</text>`);
   }
+  out.push(`<text x="${prompt ? 66 : 44}" y="459" font-size="17" fill="${CREAM}">◇ ${report}${swap([[0, 0], [shakeAt + 0.6, 1], [RESET, 0]])}</text>`);
   notes.forEach((note, i) => out.push(`<text x="28" y="${506 + i * 25}" font-size="16" fill="${PAPER}">${note}</text>`));
   return `<g transform="translate(${x} 20)">${out.join("\n")}</g>`;
 }
@@ -209,6 +209,7 @@ const triggers = svg(1200, 600, {
     shakeAt: 2.5,
     full: 20,
     after: 8,
+    report: "~133k → ~53k tokens (80k freed, 60%)",
     prompt: true,
     notes: ["Old tool output turns into short pointers.", "The conversation and recent work stay."],
   })}${panel(live, {
@@ -219,6 +220,7 @@ const triggers = svg(1200, 600, {
     arrive: true,
     full: 26,
     after: 10,
+    report: "~173k → ~67k tokens (106k freed, 61%)",
     notes: ["Runs before Pi would compact.", "Not enough to shake? Pi compacts as usual."],
   })}`,
 });

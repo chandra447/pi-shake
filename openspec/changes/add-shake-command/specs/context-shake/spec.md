@@ -87,6 +87,10 @@ Of three or more remaining regions, `elide` SHALL shorten the top 30 percent by 
 - **WHEN** a long log with an error in the middle ranks in the top share
 - **THEN** the model receives its first lines, its last lines and the error line
 
+#### Scenario: Region too small to shorten
+- **WHEN** a region ranks in the top share but shortening would save little
+- **THEN** it is replaced with a placeholder
+
 ### Requirement: Oversized tool calls collapse as a pair
 When `elide` removes a tool call with an oversized input, the call and its result SHALL both stay in the context. The call's text arguments MUST be blank, and the note MUST appear in the tool result and never in the assistant message.
 

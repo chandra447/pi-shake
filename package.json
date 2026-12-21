@@ -1,0 +1,57 @@
+{
+  "name": "@chandra447/pi-shake",
+  "version": "0.1.0",
+  "description": "Shake heavy content out of Pi's model context, with every original recoverable. A port of oh-my-pi's /shake.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Chandra Doredla",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chandra447/pi-shake.git"
+  },
+  "homepage": "https://github.com/chandra447/pi-shake#readme",
+  "bugs": {
+    "url": "https://github.com/chandra447/pi-shake/issues"
+  },
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "context",
+    "compaction",
+    "shake"
+  ],
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ]
+  },
+  "files": [
+    "src",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "check:spec": "npx -y @fission-ai/openspec@2.4.1 validate --all --strict --no-interactive",
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": ">=0.87.0",
+    "@earendil-works/pi-tui": ">=0.87.0"
+  },
+  "dependencies": {
+    "effect": "4.2.1"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-agent-core": "^1.11.0",
+    "@earendil-works/pi-ai": "^1.11.0",
+    "@earendil-works/pi-coding-agent": "^1.11.0",
+    "@earendil-works/pi-tui": "^1.11.0",
+    "@types/node": "^24.19.5",
+    "typescript": "^6.0.3"
+  }
+}

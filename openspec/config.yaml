@@ -1,0 +1,17 @@
+schema: spec-driven
+
+context: |
+  pi-shake is a Pi extension. Pi loads the TypeScript source directly on every start, so there is no build step and
+  module load cost is paid on every launch.
+  Specs describe observable behavior only: commands, config keys and defaults, user-visible text, file locations and what
+  the model receives. Do not name functions or libraries in a spec.
+  Pi session files are append-only. Shake never deletes or rewrites a session entry.
+  Behavior must hold on macOS, Linux and Windows with Node >=22.19 and Pi >=0.87.
+  Write SHALL or MUST. Put one behavior in each requirement and keep it at or under 500 characters.
+rules:
+  proposal:
+    - State what is out of scope in an "Out of scope" section.
+  specs:
+    - Every scenario maps to at least one test.
+  tasks:
+    - Each task states how it is verified.

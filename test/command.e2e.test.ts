@@ -3,7 +3,7 @@ import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fauxAssistantMessage, fauxToolCall } from "@earendil-works/pi-ai";
-import { SessionManager } from "@earendil-works/pi-coding-agent";
+import { createReadTool, SessionManager } from "@earendil-works/pi-coding-agent";
 import { log, visibleText } from "./helpers.ts";
 import { startPi } from "./pi-session.ts";
 
@@ -47,6 +47,13 @@ test("/shake in a real session: the next request holds placeholders and the mode
   assert.ok(file);
   const resumed = SessionManager.open(file).buildSessionProjection().messages.map(visibleText);
   assert.ok(resumed.some((value) => value.startsWith("[shaken")));
+});
+
+test("Pi's read tool says how to continue an original beyond its limit", async () => {
+  await using pi = await startPi({ responses: [] });
+  await writeFile(join(pi.root, "big.txt"), log("n", 3_000).replaceAll(/: .*/g, ""));
+  const { content } = await createReadTool(pi.root).execute("r", { path: "big.txt", offset: 1, limit: 3_000 });
+  assert.match(visibleText({ content }), /offset=2001/);
 });
 
 test("/shake reports an unknown mode and an invalid settings file", async () => {

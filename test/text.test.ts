@@ -18,10 +18,25 @@ test("leaves unterminated blocks alone", () => {
   assert.deepEqual(blocks("<out>\nx"), []);
 });
 
+test("inline triple backticks do not open a fence", () => {
+  assert.deepEqual(blocks("```inline``` text\nprose\n```js\ncode\n```"), ["```js\ncode\n```"]);
+});
+
+test("a long line that almost looks like a tag is scanned quickly", () => {
+  const started = performance.now();
+  assert.deepEqual(blocks(`<a${" ".repeat(200_000)}x`), []);
+  assert.ok(performance.now() - started < 1_000);
+});
+
+test("shortening reports lines that were only cut", () => {
+  const long = Array.from({ length: 4 }, () => "x".repeat(3_000)).join("\n");
+  assert.match(shortenText(long, ({ lines, cutLines }) => `[${lines} omitted, ${cutLines} cut]`) ?? "", /\[0 omitted, 4 cut\]$/);
+});
+
 test("shortening keeps the start, the end and notable lines", () => {
   const lines = Array.from({ length: 100 }, (_, i) => `line ${i} with some padding text`);
   lines[50] = "error: connection refused";
-  const short = shortenText(lines.join("\n"), (omitted) => `[${omitted} omitted]`);
+  const short = shortenText(lines.join("\n"), ({ lines: omitted }) => `[${omitted} omitted]`);
   assert.ok(short);
   assert.ok(short.startsWith("line 0 "));
   assert.match(short, /error: connection refused/);

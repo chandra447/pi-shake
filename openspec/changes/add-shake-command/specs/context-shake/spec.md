@@ -87,6 +87,10 @@ Of three or more remaining regions, `elide` SHALL shorten the top 30 percent by 
 - **WHEN** a long log with an error in the middle ranks in the top share
 - **THEN** the model receives its first lines, its last lines and the error line
 
+#### Scenario: Oversized call in the top share
+- **WHEN** an oversized tool call ranks in the top share
+- **THEN** its input is unchanged and only its result can be shortened
+
 #### Scenario: Region too small to shorten
 - **WHEN** a region ranks in the top share but shortening would save little
 - **THEN** it is replaced with a placeholder

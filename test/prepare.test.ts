@@ -166,6 +166,22 @@ test("a second shake finds nothing new", () => {
   assert.equal(run(manager).prepared.kind, "nothing");
 });
 
+test("a top-ranked oversized call keeps its input", () => {
+  const writes = ["a", "b", "c"].flatMap((id) => [assistant([call(id, "write", { path: id, content: log(id) })]), result(id, "write", "ok")]);
+  const { messages } = run(sessionOf(user("go"), ...writes));
+  const contents = [1, 3, 5].map((i) => {
+    const block = messages[i]?.role === "assistant" ? messages[i].content[0] : undefined;
+    return block?.type === "toolCall" ? block.arguments.content : undefined;
+  });
+  assert.deepEqual(contents, ["", "", log("c")]);
+});
+
+test("elide drops redacted reasoning too", () => {
+  const redacted = { type: "thinking" as const, thinking: "", thinkingSignature: "enc", redacted: true };
+  const { messages } = run(sessionOf(user("go"), assistant([redacted, text("one")])));
+  assert.deepEqual(messages[1]?.role === "assistant" && messages[1].content, [text("one")]);
+});
+
 test("elide drops reasoning outside the tail only", () => {
   const manager = sessionOf(
     user("go"),

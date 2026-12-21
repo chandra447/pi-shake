@@ -18,9 +18,10 @@ export interface TextRange {
   readonly end: number;
 }
 
-const OPENING_TAG = /^<([a-z_-]+)(?:\s+[^>]*)?>$/;
+const OPENING_TAG = /^<([a-z_-]+)(?:\s[^>]*)?>$/;
 const CLOSING_TAG = /^<\/([a-z_-]+)>$/;
-const FENCE = /^(`{3,}|~{3,})(.*)$/;
+/** The rest of a backtick fence line cannot hold a backtick, or it is inline code. */
+const FENCE = /^(`{3,}(?=[^`]*$)|~{3,})(.*)$/;
 
 /**
  * Finds closed fenced blocks and closed XML blocks whose opening tag starts a line.
@@ -84,11 +85,17 @@ function clampLine(line: string): string {
   return line.length <= MAX_LINE_CHARS ? line : `${line.slice(0, MAX_LINE_CHARS - 1)}…`;
 }
 
+export interface Omission {
+  readonly lines: number;
+  /** Kept lines that were cut to a maximum length. */
+  readonly cutLines: number;
+}
+
 /**
  * Keeps the first lines, the last lines and an even sample of notable lines, in order.
  * Returns undefined when the result would not be clearly shorter.
  */
-export function shortenText(text: string, footer: (omittedLines: number) => string): string | undefined {
+export function shortenText(text: string, footer: (omission: Omission) => string): string | undefined {
   const lines = text.split("\n");
   const tailStart = Math.max(HEAD_LINES, lines.length - TAIL_LINES);
 
@@ -108,13 +115,16 @@ export function shortenText(text: string, footer: (omittedLines: number) => stri
 
   const out: string[] = [];
   let next = 0;
+  let cutLines = 0;
   for (const index of kept) {
     const skipped = index - next;
     if (skipped > 0) out.push(`… [${skipped} ${skipped === 1 ? "line" : "lines"} omitted]`);
-    out.push(clampLine(lines[index] ?? ""));
+    const line = lines[index] ?? "";
+    if (line.length > MAX_LINE_CHARS) cutLines++;
+    out.push(clampLine(line));
     next = index + 1;
   }
-  out.push(footer(lines.length - kept.length));
+  out.push(footer({ lines: lines.length - kept.length, cutLines }));
 
   const shortened = out.join("\n");
   return shortened.length < text.length * MAX_LENGTH_RATIO ? shortened : undefined;

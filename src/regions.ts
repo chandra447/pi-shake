@@ -151,13 +151,13 @@ function thinkingRegion(entryId: string, index: number, message: AssistantMessag
   if (hasProviderBoundThinking(message)) return undefined;
   const thinking = message.content.flatMap((block) => (block.type === "thinking" ? [block.thinking] : []));
   const original = thinking.join("\n\n");
-  if (original.length === 0) return undefined;
+  if (thinking.length === 0) return undefined;
   return {
     kind: "thinking",
     entryId,
     index,
     tokens: estimateTextTokens(original),
-    original,
+    original: original || "(redacted by the provider)",
     title: "assistant reasoning",
     blocks: thinking.length,
   };

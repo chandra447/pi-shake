@@ -37,7 +37,10 @@ function placeholder(region: Region, at: RecoveryLocation): string {
 function shorten(region: Region, at: RecoveryLocation): string | undefined {
   return shortenText(
     region.original,
-    (omitted) => `[… ${omitted} ${omitted === 1 ? "line" : "lines"} omitted (~${region.tokens} tokens before) — ${recover(at)}]`,
+    ({ lines, cutLines }) => {
+      const cut = cutLines > 0 ? `, ${cutLines} cut short` : "";
+      return `[… ${lines} ${lines === 1 ? "line" : "lines"} omitted${cut} (~${region.tokens} tokens before) — ${recover(at)}]`;
+    },
   );
 }
 
@@ -119,7 +122,8 @@ export function planActions(regions: readonly Region[], entryCount: number, path
   });
 
   return actions
-    .filter((action) => savedTokens(action, path) > 0)
+    // Redacted reasoning has no visible text, so dropping it counts as zero tokens.
+    .filter((action) => action.kind === "drop" || savedTokens(action, path) > 0)
     .sort((a, b) => a.region.index - b.region.index);
 }
 

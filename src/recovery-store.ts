@@ -1,6 +1,6 @@
 /** Saves the originals of a shake to a file that the model can read. */
 import { randomUUID } from "node:crypto";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, open, rm } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join, sep } from "node:path";
 import * as Context from "effect/Context";
@@ -41,7 +41,15 @@ export function makeRecoveryStore(agentDir: string, sessionId: string): Recovery
       try: async () => {
         await mkdir(dirname(path), { recursive: true, mode: 0o700 });
         // "wx" refuses to replace a file that earlier placeholders may point to.
-        await writeFile(path, text, { flag: "wx", mode: 0o600 });
+        const file = await open(path, "wx", 0o600);
+        try {
+          await file.writeFile(text);
+        } catch (error) {
+          await rm(path, { force: true });
+          throw error;
+        } finally {
+          await file.close();
+        }
       },
       catch: (cause) =>
         new RecoveryWriteFailed({ message: `Could not save the originals, so nothing was shaken: ${errorText(cause)}` }),

@@ -58,9 +58,11 @@ test("Pi's read tool says how to continue an original beyond its limit", async (
 
 test("/shake reports an unknown mode and an invalid settings file", async () => {
   await using pi = await startPi({ settings: { protectTokens: -1 }, responses: [] });
+  assert.equal(pi.notices.length, 1, "the invalid file is reported at startup");
+  assert.match(pi.notices[0]?.message ?? "", /pi-shake\.json: "protectTokens"/);
   await pi.session.prompt("/shake everything");
-  assert.deepEqual(pi.notices, [{ message: 'Unknown /shake mode "everything". Use elide, images, thinking.', level: "warning" }]);
+  assert.deepEqual(pi.notices[1], { message: 'Unknown /shake mode "everything". Use elide, images, thinking.', level: "warning" });
   await pi.session.prompt("/shake IMAGES");
-  assert.match(pi.notices[1]?.message ?? "", /pi-shake\.json: "protectTokens"/);
-  assert.equal(pi.notices[2]?.message, "No images in the model context.");
+  assert.match(pi.notices[2]?.message ?? "", /pi-shake\.json: "protectTokens"/);
+  assert.equal(pi.notices[3]?.message, "No images in the model context.");
 });

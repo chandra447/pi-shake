@@ -8,6 +8,8 @@ export interface ShakeSettings {
   /** Recent tokens that `elide` leaves alone. */
   readonly protectTokens: number;
   readonly protectedTools: ReadonlySet<string>;
+  /** Shake when the context crosses Pi's compaction threshold. */
+  readonly auto: boolean;
 }
 
 const DEFAULT_PROTECTED_TOOLS = ["skill"];
@@ -15,6 +17,7 @@ const DEFAULT_PROTECTED_TOOLS = ["skill"];
 export const DEFAULT_SETTINGS: ShakeSettings = {
   protectTokens: 4_000,
   protectedTools: new Set(DEFAULT_PROTECTED_TOOLS),
+  auto: false,
 };
 
 /** Throws an Error that names the offending key. */
@@ -22,7 +25,7 @@ function parseSettings(text: string): ShakeSettings {
   const value: unknown = JSON.parse(text);
   if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error("expected a JSON object");
 
-  let { protectTokens, protectedTools } = DEFAULT_SETTINGS;
+  let { protectTokens, protectedTools, auto } = DEFAULT_SETTINGS;
   if ("protectTokens" in value) {
     const tokens = value.protectTokens;
     if (typeof tokens !== "number" || !Number.isInteger(tokens) || tokens < 0) {
@@ -37,7 +40,11 @@ function parseSettings(text: string): ShakeSettings {
     }
     protectedTools = new Set([...DEFAULT_PROTECTED_TOOLS, ...tools]);
   }
-  return { protectTokens, protectedTools };
+  if ("auto" in value) {
+    if (typeof value.auto !== "boolean") throw new Error('"auto" must be true or false');
+    auto = value.auto;
+  }
+  return { protectTokens, protectedTools, auto };
 }
 
 /** A missing file means defaults. Any other problem fails with a message that names the file. */

@@ -195,6 +195,15 @@ test("elide drops reasoning outside the tail only", () => {
   assert.equal(messages[3]?.role === "assistant" && messages[3].content.length, 2);
 });
 
+test("an open turn keeps its assistant messages but not its old results", () => {
+  const turn = [thinking("plan ".repeat(200)), text(fence(log("b", 60))), call("w", "write", { path: "g", content: log("w") })];
+  const manager = sessionOf(user("go"), assistant([thinking("old ".repeat(200)), text("one")]), user("more"), assistant(turn), result("w", "write", log("out")));
+  const { messages, texts } = run(manager, { ...SCAN, openTurn: true });
+  assert.deepEqual(messages[1]?.role === "assistant" && messages[1].content, [text("one")]);
+  assert.deepEqual(messages[3]?.role === "assistant" && messages[3].content, turn);
+  assert.match(texts[4] ?? "", /^\[shaken/);
+});
+
 test("thinking mode keeps provider-bound reasoning and reports it", () => {
   const manager = sessionOf(
     user("go"),

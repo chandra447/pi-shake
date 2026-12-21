@@ -28,7 +28,7 @@ Automatic shaking is off until you turn it on.
 Needs Pi 0.87 or later.
 
 ```bash
-pi install git:github.com/chandra447/pi-shake
+pi install npm:@chandra447/pi-shake
 ```
 
 ## Use
@@ -103,8 +103,13 @@ npm run check:spec   # OpenSpec
 
 Behavior is specified under [`openspec/`](openspec/). The planner in `src/` is plain TypeScript. [Effect](https://effect.website) handles the file writes, session edits, errors and cleanup around it.
 
+## Release
+
+1. Set the version with `npm version <version> --no-git-tag-version`, add it to `CHANGELOG.md`, and merge.
+2. Publish a GitHub Release tagged `v<version>`. [`publish.yml`](.github/workflows/publish.yml) runs the checks and publishes to npm. Versions such as `1.0.0-rc.0` go to the `next` tag.
+
 ## License
 
 MIT. Parts are derived from oh-my-pi; see [LICENSE](LICENSE).
 
-The artwork uses the [Pi](https://pi.dev) logo to show what this extension is for. pi-shake is a community project and is not affiliated with the Pi team. `node assets/generate.mjs` rebuilds the images.
+The artwork uses the [Pi](https://pi.dev) logo to show what this extension is for. pi-shake is a community project and is not affiliated with the Pi team. `node assets/generate.mjs` rebuilds the SVG images, and `rsvg-convert -w 1600 assets/banner.svg -o assets/preview.png` the package gallery preview.

@@ -9,7 +9,7 @@ Long Pi sessions fill up with old tool output, large code blocks, screenshots an
 - Add a `/shake` command with three modes: `elide` (default), `images` and `thinking`.
 - Rank what `elide` finds. Stale content goes first, the most relevant part of the rest is shortened, and the remainder becomes a placeholder.
 - Save every original that `elide` removes to a recovery file, and put the exact file and line range in the placeholder so the model can read it back.
-- Show a marker in the transcript with what was shaken and the estimated tokens freed.
+- Show a marker in the transcript with the estimated context size before and after.
 - Read optional settings from `pi-shake.json` in Pi's agent directory.
 
 ## Capabilities

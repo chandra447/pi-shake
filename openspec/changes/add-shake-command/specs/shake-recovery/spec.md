@@ -14,11 +14,15 @@ The `elide` mode SHALL save the original text of every region it changes to one 
 - **THEN** an error is shown and the context is unchanged
 
 ### Requirement: Placeholders locate the original
-Every placeholder, shortened region and collapsed call SHALL name the recovery file and the first line and line count of its original, so one read returns exactly that original.
+Every placeholder, shortened region and collapsed call SHALL name the recovery file and the first line and line count of its original, so reading that range returns exactly that original. An original beyond the `read` tool's limit takes more than one read.
 
 #### Scenario: Reading an original back
 - **WHEN** the lines named by a placeholder are read from the named file
 - **THEN** they equal the original text
+
+#### Scenario: Original larger than one read
+- **WHEN** the model reads a range of 3,000 lines named by a placeholder
+- **THEN** the `read` tool returns the first part and the offset that continues it
 
 #### Scenario: Collapsed call
 - **WHEN** the lines named by a collapsed call are read

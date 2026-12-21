@@ -87,6 +87,14 @@ Of three or more remaining regions, `elide` SHALL shorten the top 30 percent by 
 - **WHEN** a long log with an error in the middle ranks in the top share
 - **THEN** the model receives its first lines, its last lines and the error line
 
+#### Scenario: Oversized call in the top share
+- **WHEN** an oversized tool call ranks in the top share
+- **THEN** its input is unchanged and only its result can be shortened
+
+#### Scenario: Region too small to shorten
+- **WHEN** a region ranks in the top share but shortening would save little
+- **THEN** it is replaced with a placeholder
+
 ### Requirement: Oversized tool calls collapse as a pair
 When `elide` removes a tool call with an oversized input, the call and its result SHALL both stay in the context. The call's text arguments MUST be blank, and the note MUST appear in the tool result and never in the assistant message.
 
@@ -120,11 +128,11 @@ Reasoning that a provider ties to the reply or tool call after it SHALL be kept,
 - **THEN** the context is unchanged and the message says how many blocks were kept
 
 ### Requirement: Shake report
-A shake that changes the context SHALL show what was shaken and the estimated tokens freed, both as a notification and as a transcript marker that is not sent to the model. A shake that finds nothing MUST say so and add nothing to the session.
+A shake that changes the context SHALL show the estimated context size before and after, the tokens freed and the share they make up, both as a notification and as a transcript marker that is not sent to the model. A shake that finds nothing MUST say so and add nothing to the session.
 
 #### Scenario: Something shaken
-- **WHEN** a shake replaces two tool results
-- **THEN** the report counts two tool results and gives an estimated token figure
+- **WHEN** a shake frees 18,000 of 92,000 tokens
+- **THEN** the report reads `~92k → ~74k tokens (18k freed, 20%)`
 
 #### Scenario: Nothing to shake
 - **WHEN** nothing is eligible

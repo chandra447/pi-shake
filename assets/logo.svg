@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t">
+<title id="t">pi-shake logo</title>
+<rect width="512" height="512" rx="96" fill="#121212"/>
+<g transform="translate(149.6 149.6) scale(.38)"><rect x="-150" y="110" width="60" height="340" fill="#83CCD2"></rect><rect x="-260" y="190" width="60" height="180" fill="#83CCD2"></rect><rect x="650" y="110" width="60" height="340" fill="#83CCD2"></rect><rect x="760" y="190" width="60" height="180" fill="#83CCD2"></rect><g><path fill="#F08F88" d="M420 280H280V140H0V0H420V280Z"/><path fill="#F1BE58" d="M560 560H420V280H560V560Z"/><path fill="#4D9ABF" d="M140 560H0V140H140V280H280V420H140V560Z"/></g></g>
+</svg>

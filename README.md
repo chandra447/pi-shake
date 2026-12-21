@@ -1,8 +1,27 @@
+<p align="center">
+  <img src="assets/banner.svg" alt="pi-shake: Pi's logo rattling between vibration bars" width="100%">
+</p>
+
 # pi-shake
 
 A [Pi](https://github.com/earendil-works/pi) extension that drops heavy content from the model's context and keeps every original within reach. It is a port of `/shake` from [oh-my-pi](https://github.com/can1357/oh-my-pi).
 
 Long sessions fill up with old tool output, large code blocks, screenshots and reasoning. `/compact` replaces the conversation with a summary. `/shake` keeps the conversation and removes only the bulk, without a model call.
+
+## How a shake starts
+
+<p align="center">
+  <img src="assets/triggers.svg" alt="Left: you type /shake while the agent is idle. Right: with auto on, a shake runs when the context crosses Pi's compaction threshold. Old tool results become short pointers in both." width="100%">
+</p>
+
+| | By hand | Automatically |
+|---|---|---|
+| **Start it** | Type `/shake` when the agent is idle | Set `"auto": true` in [`pi-shake.json`](#settings), then `/reload` |
+| **When it runs** | Right away | When the context crosses Pi's compaction threshold |
+| **Always protected** | The most recent 4,000 tokens or so | The most recent 16,000 tokens or so |
+| **If there is little to shake** | It says so, or shakes what it can | Pi compacts as usual |
+
+Automatic shaking is off until you turn it on.
 
 ## Install
 
@@ -87,3 +106,5 @@ Behavior is specified under [`openspec/`](openspec/). The planner in `src/` is p
 ## License
 
 MIT. Parts are derived from oh-my-pi; see [LICENSE](LICENSE).
+
+The artwork uses the [Pi](https://pi.dev) logo to show what this extension is for. pi-shake is a community project and is not affiliated with the Pi team. `node assets/generate.mjs` rebuilds the images.

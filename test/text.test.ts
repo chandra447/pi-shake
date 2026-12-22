@@ -28,6 +28,14 @@ test("a long line that almost looks like a tag is scanned quickly", () => {
   assert.ok(performance.now() - started < 1_000);
 });
 
+test("shortening keeps named errors", () => {
+  const errors = ['AssertionError: expected "a"', "Caused by: java.lang.NullPointerException: x", "ValueError"];
+  const lines = Array.from({ length: 90 }, (_, i) => errors[i / 20 - 1] ?? `line ${i}: handleErrorState(alpha, beta)`);
+  const shortened = shortenText(lines.join("\n"), () => "[footer]") ?? "";
+  assert.deepEqual(errors.filter((error) => shortened.includes(error)), errors);
+  assert.equal(shortened.match(/handleErrorState/g)?.length, 10);
+});
+
 test("shortening reports lines that were only cut", () => {
   const long = Array.from({ length: 4 }, () => "x".repeat(3_000)).join("\n");
   assert.match(shortenText(long, ({ lines, cutLines }) => `[${lines} omitted, ${cutLines} cut]`) ?? "", /\[0 omitted, 4 cut\]$/);

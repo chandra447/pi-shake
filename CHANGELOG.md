@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.1] - 2026-12-22
+
+### Changed
+
+- The package homepage is now the [documentation site](https://chandra447.github.io/pi-shake/), which has an interactive demo.
+
 ## [0.1.0] - 2026-12-22
 
 ### Added

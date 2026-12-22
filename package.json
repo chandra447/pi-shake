@@ -1,6 +1,6 @@
 {
   "name": "@chandra447/pi-shake",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shake heavy content out of Pi's model context, with every original recoverable. A port of oh-my-pi's /shake.",
   "type": "module",
   "license": "MIT",

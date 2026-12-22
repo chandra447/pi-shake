@@ -1,0 +1,113 @@
+{
+  "file": "~/.pi/agent/pi-shake/3b9e…/1f0c2a9b.txt",
+  "tokensBefore": 17911,
+  "tokensAfter": 4661,
+  "message": "~18k → ~4.7k tokens (13k freed, 74%)",
+  "rows": [
+    {
+      "who": "you",
+      "label": "Login breaks after a page refresh. Can you fix it?",
+      "why": "Your messages stay.",
+      "fate": "kept",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "who": "tool",
+      "label": "bash rg -n refreshToken src",
+      "why": "Old output, so it becomes a pointer.",
+      "fate": "pointer",
+      "before": 1926,
+      "after": 26,
+      "text": "[shaken ~1926 tokens — recover: read path=\"~/.pi/agent/pi-shake/3b9e…/1f0c2a9b.txt\" offset=4 limit=110]",
+      "range": "offset=4 limit=110",
+      "preview": "src/session/login.ts:12:  const token = await refreshToken(session);\nsrc/login/profile.ts:19:  const token = await refreshToken(login);\nsrc/refresh/audit.ts:26:  const token = await refreshToken(refresh);\nsrc/account/refresh.ts:33:  const token = await refreshToken(account);\nsrc/profile/billing.ts:40:  const token = await refreshToken(profile);\nsrc/billing/session.ts:47:  const token = await refreshToken(billing);\nsrc/invite/account.ts:54:  const token = await refreshToken(invite);",
+      "more": 103
+    },
+    {
+      "who": "thinks",
+      "label": "Reasoning",
+      "why": "Old reasoning is dropped.",
+      "fate": "dropped",
+      "before": 689,
+      "after": 0,
+      "text": ""
+    },
+    {
+      "who": "tool",
+      "label": "read src/auth.ts",
+      "why": "Outdated: the file was edited later.",
+      "fate": "pointer",
+      "before": 3149,
+      "after": 27,
+      "text": "[shaken ~3149 tokens — recover: read path=\"~/.pi/agent/pi-shake/3b9e…/1f0c2a9b.txt\" offset=119 limit=159]",
+      "range": "offset=119 limit=159",
+      "preview": "import { store } from \"./store\";\n\nexport async function refreshToken(user: string) {\n  const next = await issue(user);\n  const current = await store.read(user);\n  await store.save(user, next);\n  return current;",
+      "more": 152
+    },
+    {
+      "who": "tool",
+      "label": "bash npm run build",
+      "why": "Old output, so it becomes a pointer.",
+      "fate": "pointer",
+      "before": 4500,
+      "after": 27,
+      "text": "[shaken ~4500 tokens — recover: read path=\"~/.pi/agent/pi-shake/3b9e…/1f0c2a9b.txt\" offset=280 limit=334]",
+      "range": "offset=280 limit=334",
+      "preview": "> build\n> vite build\n\ndist/assets/session-000000.js   3.0 kB │ gzip: 1.0 kB\ndist/assets/login-001eef.js   4.1 kB │ gzip: 2.1 kB\ndist/assets/refresh-003dde.js   5.2 kB │ gzip: 3.2 kB\ndist/assets/account-005ccd.js   6.3 kB │ gzip: 4.3 kB",
+      "more": 327
+    },
+    {
+      "who": "tool",
+      "label": "bash npm test",
+      "why": "It holds an error, so it is shortened and the error stays.",
+      "fate": "shortened",
+      "before": 3206,
+      "after": 134,
+      "text": "> test\n> vitest run\n\n ✓ test/session/account-0.test.ts (2 tests) 11ms\n ✓ test/login/profile-1.test.ts (3 tests) 12ms\n ✓ test/refresh/billing-2.test.ts (4 tests) 13ms\n… [127 lines omitted]\nAssertionError: expected \"old-token\" to be \"new-token\"\n… [124 lines omitted]\n ✓ test/billing/account-253.test.ts (5 tests) 132ms\n ✓ test/invite/profile-254.test.ts (6 tests) 133ms\n\n Tests  1 failed | 1274 passed (1275)\n[… 251 lines omitted (~3206 tokens before) — recover: read path=\"~/.pi/agent/pi-shake/3b9e…/1f0c2a9b.txt\" offset=616 limit=262]",
+      "range": "offset=616 limit=262",
+      "preview": "> test\n> vitest run\n\n ✓ test/session/account-0.test.ts (2 tests) 11ms\n ✓ test/login/profile-1.test.ts (3 tests) 12ms\n ✓ test/refresh/billing-2.test.ts (4 tests) 13ms\n ✓ test/account/invite-3.test.ts (5 tests) 14ms",
+      "more": 255
+    },
+    {
+      "who": "pi",
+      "label": "It returns the old token. I'll return the new one.",
+      "why": "Replies stay.",
+      "fate": "kept",
+      "before": 13,
+      "after": 13
+    },
+    {
+      "who": "tool",
+      "label": "edit src/auth.ts",
+      "why": "Too small to be worth shaking.",
+      "fate": "kept",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "who": "you",
+      "label": "Great. Run everything again?",
+      "why": "Your messages stay.",
+      "fate": "kept",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "who": "tool",
+      "label": "bash npm test",
+      "why": "Recent, so it is protected.",
+      "fate": "kept",
+      "before": 4350,
+      "after": 4350
+    },
+    {
+      "who": "pi",
+      "label": "All 1,275 tests pass.",
+      "why": "Replies stay.",
+      "fate": "kept",
+      "before": 6,
+      "after": 6
+    }
+  ]
+}

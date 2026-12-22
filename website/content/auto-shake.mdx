@@ -1,0 +1,44 @@
+---
+title: Shake automatically
+description: Let a shake run at the point where Pi would compact, so a summary is needed less often.
+---
+
+Automatic shaking is off by default. To turn it on, create `~/.pi/agent/pi-shake.json`:
+
+```json title="~/.pi/agent/pi-shake.json"
+{
+  "auto": true
+}
+```
+
+Then run `/reload`.
+
+<Triggers />
+
+## When it runs
+
+pi-shake checks the context after every completed turn. A turn is one model reply plus its tool calls, so a shake can happen in the middle of a long task.
+
+It runs when the context is larger than Pi's compaction threshold, which is the model's context window minus Pi's `compaction.reserveTokens` setting. With the default reserve of 16,384 tokens, a 200,000-token model has a threshold of 183,616.
+
+## When it steps back
+
+A shake applies only if it does both of these:
+
+- frees at least 4,000 tokens
+- brings the context down to 80 percent of the threshold or lower
+
+Otherwise it changes nothing, and Pi compacts as usual with the full originals.
+
+## How it differs from a manual shake
+
+| | `/shake` | Automatic |
+|---|---|---|
+| Runs | When you type it and the agent is idle | After a turn that crosses the threshold |
+| Recent tokens protected | About 4,000 | About 16,000 |
+| Reasoning and tool calls of the current turn | Can be shaken outside the protected part | Never touched |
+| Little to shake | Shakes what it can, or says there is nothing | Leaves it to Pi's compaction |
+
+`protectTokens` in the [settings](./settings.mdx) changes the first figure. It changes the second only when it is above 16,000.
+
+If an automatic shake fails, you see a warning and the agent carries on with an unchanged context.

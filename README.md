@@ -6,6 +6,8 @@
 
 A [Pi](https://github.com/earendil-works/pi) extension that drops heavy content from the model's context and keeps every original within reach. It is a port of `/shake` from [oh-my-pi](https://github.com/can1357/oh-my-pi).
 
+**[Read the docs and try the interactive demo](https://chandra447.github.io/pi-shake/)**
+
 Long sessions fill up with old tool output, large code blocks, screenshots and reasoning. `/compact` replaces the conversation with a summary. `/shake` keeps the conversation and removes only the bulk, without a model call.
 
 ## How a shake starts
@@ -102,6 +104,8 @@ npm run check:spec   # OpenSpec
 ```
 
 Behavior is specified under [`openspec/`](openspec/). The planner in `src/` is plain TypeScript. [Effect](https://effect.website) handles the file writes, session edits, errors and cleanup around it.
+
+The documentation site is in `website/`. Run `npm install && npm run dev` there. After a change to the planner, run `node website/scripts/demo.ts` from the repository root to refresh the demo.
 
 ## Release
 

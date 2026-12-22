@@ -1,0 +1,30 @@
+---
+title: Commands
+description: The three modes of /shake.
+---
+
+| Command | What it removes | Leaves pointers |
+|---|---|---|
+| `/shake` or `/shake elide` | Old tool results, large blocks, oversized tool calls and old reasoning | Yes, except for reasoning |
+| `/shake images` | Every image, recent ones included | No |
+| `/shake thinking` | All reasoning, recent reasoning included | No |
+
+The commands work only while the agent is idle.
+
+## The result line
+
+```text
+◇ ~92k → ~74k tokens (18k freed, 20%)
+```
+
+The first figure is the context size that Pi reports. The second subtracts the estimated savings. Both are estimates, and Pi's own meter can read slightly differently after a shake.
+
+Expand the line in the transcript to see the path of the recovery file.
+
+## Reasoning that is kept
+
+OpenAI Responses models reject a conversation whose reasoning was removed. `/shake` keeps their reasoning, and `/shake thinking` tells you how many blocks it kept:
+
+```text
+◇ ~10k → ~9.9k tokens (100 freed, 1%); 2 thinking blocks kept because the provider needs them to continue
+```

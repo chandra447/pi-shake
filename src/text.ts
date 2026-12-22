@@ -78,8 +78,9 @@ const NOTABLE_LINES = 10;
 const MAX_LINE_CHARS = 240;
 /** A shortened text must be clearly smaller, or it is not worth a cache miss. */
 const MAX_LENGTH_RATIO = 0.6;
+/** Includes named errors that end a line or a label, like `TypeError:` or `java.io.IOException`. */
 const NOTABLE =
-  /(?:^|\s)(?:error|fail(?:ed|ure)?|panic|exception|traceback|assertion|warn(?:ing)?)\b|^(?:@@\s|---\s|\+\+\+\s|#{1,3}\s|(?:export\s+)?(?:async\s+)?(?:function|class|interface|type|const|enum)\s|(?:pub\s+)?(?:async\s+)?(?:fn|struct|enum|trait|impl|mod)\s|(?:async\s+)?def\s)/i;
+  /(?:^|\s)[\w.$]+(?:error|exception)(?=:|$)|(?:^|\s)(?:error|fail(?:ed|ure)?|panic|exception|traceback|assertion|warn(?:ing)?)\b|^(?:@@\s|---\s|\+\+\+\s|#{1,3}\s|(?:export\s+)?(?:async\s+)?(?:function|class|interface|type|const|enum)\s|(?:pub\s+)?(?:async\s+)?(?:fn|struct|enum|trait|impl|mod)\s|(?:async\s+)?def\s)/i;
 
 function clampLine(line: string): string {
   return line.length <= MAX_LINE_CHARS ? line : `${line.slice(0, MAX_LINE_CHARS - 1)}…`;

@@ -1,0 +1,29 @@
+---
+title: Troubleshooting
+description: What pi-shake's messages mean and what to do.
+---
+
+## It says "Nothing to shake."
+
+Everything in the context is protected or too small. The most recent 4,000 tokens or so are always left alone, so a short session has nothing to remove. To protect less, lower `protectTokens` in the [settings](./settings.mdx).
+
+## It refuses because the agent is working
+
+Wait for the agent to finish, or stop it with <kbd>Esc</kbd>, then run `/shake` again. To free context in the middle of a task, use [automatic shaking](./auto-shake.mdx).
+
+## Pi compacts although `auto` is on
+
+- You may have changed the setting without running `/reload`.
+- The shake may not have freed enough. This happens when most of the context is conversation or recent output. See [when it steps back](./auto-shake.mdx#when-it-steps-back).
+
+## The model acts as if it forgot something
+
+It may not have followed the pointer. Ask it to read the original back, or use `/tree` to go to a point before the shake. If this happens often with one tool, add that tool to `protectedTools`.
+
+## It could not save the originals
+
+The recovery folder `~/.pi/agent/pi-shake/` is not writable, or the disk is full. Nothing was shaken.
+
+## Something else
+
+[Open an issue](https://github.com/chandra447/pi-shake/issues) with the message you saw and your Pi version.

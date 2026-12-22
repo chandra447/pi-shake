@@ -1,0 +1,24 @@
+---
+title: Settings
+description: Every option in pi-shake.json.
+---
+
+Settings are optional. They live in `pi-shake.json` in Pi's agent directory:
+
+```json title="~/.pi/agent/pi-shake.json"
+{
+  "auto": true,
+  "protectTokens": 8000,
+  "protectedTools": ["memory_search"]
+}
+```
+
+| Key | Default | Meaning |
+|---|---|---|
+| `auto` | `false` | [Shake automatically](./auto-shake.mdx) when the context crosses Pi's compaction threshold |
+| `protectTokens` | `4000` | Recent tokens that `/shake` leaves alone. An automatic shake protects at least 16,000. |
+| `protectedTools` | `[]` | Tools whose results stay, in addition to `skill` |
+
+`/shake` reads the file each time it runs. Automatic shaking reads it when a session starts, so run `/reload` after a change.
+
+If the file is not valid, pi-shake uses the defaults and shows a warning that names the problem.

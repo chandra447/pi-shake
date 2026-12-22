@@ -1,0 +1,66 @@
+@import "@fumapress/astro/css/default.css";
+@import "@fontsource-variable/ibm-plex-sans";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-600.css";
+@import "./components/shake-lab.css";
+
+/* The four logo colors of pi.dev, as in assets/generate.mjs. */
+:root {
+  --cerulean: #4a9bc1;
+  --coral: #f39088;
+  --cream: #f1be5b;
+  --calamine: #83ccd2;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-fd-background: #fbfbfa;
+  --color-fd-foreground: #161616;
+  --color-fd-primary: #1b6a8f;
+  --color-fd-primary-foreground: #fff;
+  --color-fd-muted: #f2f2f0;
+  --color-fd-muted-foreground: #5a5a58;
+  --color-fd-secondary: #ececea;
+  --color-fd-secondary-foreground: #161616;
+  --color-fd-card: #fff;
+  --color-fd-card-foreground: #161616;
+  --color-fd-popover: #fff;
+  --color-fd-popover-foreground: #161616;
+  --color-fd-accent: #e0eff5;
+  --color-fd-accent-foreground: #124e6b;
+  --color-fd-border: #dededb;
+  --color-fd-ring: #1b6a8f;
+}
+:root.dark {
+  --color-fd-background: #121212;
+  --color-fd-foreground: #f6f6f6;
+  --color-fd-primary: #83ccd2;
+  --color-fd-primary-foreground: #121212;
+  --color-fd-muted: #1b1b1b;
+  --color-fd-muted-foreground: #a9a9a9;
+  --color-fd-secondary: #262626;
+  --color-fd-secondary-foreground: #f6f6f6;
+  --color-fd-card: #1b1b1b;
+  --color-fd-card-foreground: #f6f6f6;
+  --color-fd-popover: #1b1b1b;
+  --color-fd-popover-foreground: #f6f6f6;
+  --color-fd-accent: #1e343c;
+  --color-fd-accent-foreground: #b5e4e8;
+  --color-fd-border: #333;
+  --color-fd-ring: #83ccd2;
+}
+body {
+  font-family: "IBM Plex Sans Variable", sans-serif;
+}
+code,
+pre {
+  font-family: var(--mono);
+}
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.prose :where(td, th) {
+  overflow-wrap: anywhere;
+  min-width: 7rem;
+}

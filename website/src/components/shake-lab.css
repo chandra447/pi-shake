@@ -1,0 +1,208 @@
+/* A terminal, so it stays dark in both themes. */
+.lab {
+  --paper: #f6f6f6;
+  --soft: #a9a9a9;
+  --line: #333;
+  background: #121212;
+  color: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font: 400 13px/1.5 var(--mono);
+  overflow: hidden;
+}
+.lab header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.lab .mark {
+  width: 76px;
+  flex: none;
+}
+.lab-meter {
+  flex: 1;
+  min-width: 0;
+  color: var(--soft);
+}
+.lab-meter strong {
+  color: var(--paper);
+}
+.lab-meter div {
+  height: 8px;
+  margin-top: 6px;
+  background: var(--line);
+}
+.lab-meter i {
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  background: var(--calamine);
+  transition: width 0.5s ease-out;
+}
+.lab button {
+  font: 600 13px var(--mono);
+  cursor: pointer;
+  border-radius: 6px;
+}
+.lab header button {
+  background: var(--cream);
+  color: #121212;
+  padding: 10px 16px;
+  border: 1px solid var(--cream);
+}
+.lab header .ghost {
+  background: none;
+  color: var(--paper);
+  border-color: #5c5c5c;
+}
+.lab :focus-visible {
+  outline: 2px solid var(--calamine);
+  outline-offset: 2px;
+}
+.lab ol {
+  list-style: none;
+  margin: 0;
+  padding: 8px 20px 16px;
+}
+.lab li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+  padding: 7px 0;
+}
+.lab-who,
+.lab-count {
+  color: var(--soft);
+}
+.lab-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.lab-label span:first-child {
+  overflow-wrap: anywhere;
+}
+.lab-count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.lab-bar {
+  display: block;
+  height: 10px;
+  margin-top: 5px;
+  background: var(--cerulean);
+  transition:
+    width 0.45s ease-out,
+    background-color 0.45s;
+}
+.lab li[data-who="thinks"] .lab-bar {
+  background: #6a6a6a;
+}
+.lab li:is([data-fate="pointer"], [data-fate="shortened"]) .lab-bar {
+  background: var(--cream);
+}
+.lab li[data-fate="dropped"] .lab-bar {
+  background: none;
+}
+.lab li[data-fate="dropped"] .lab-label span:first-child {
+  text-decoration: line-through;
+  color: var(--soft);
+}
+.lab-result code {
+  display: block;
+  margin-top: 6px;
+  color: var(--cream);
+  overflow-wrap: anywhere;
+}
+.lab pre {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  background: #1b1b1b;
+  font-size: 12px;
+  overflow-x: auto;
+}
+.lab-result p,
+.lab-kept {
+  color: var(--soft);
+  margin: 4px 0 0;
+}
+.lab-result button {
+  margin-left: 10px;
+  color: var(--calamine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lab-result button:disabled {
+  color: var(--soft);
+  text-decoration: none;
+  cursor: default;
+}
+.lab footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+}
+.lab footer strong {
+  color: var(--cream);
+}
+.mark .bar {
+  fill: var(--calamine);
+}
+@media (max-width: 560px) {
+  .lab header {
+    flex-wrap: wrap;
+    gap: 12px 16px;
+  }
+  .lab header button {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rattle .pi {
+    transform-origin: 280px 280px;
+    animation: rattle 0.6s linear;
+  }
+  .rattle .bar {
+    animation: buzz 0.2s ease-out 3;
+  }
+  .rattle .left {
+    --push: -24px;
+  }
+  .rattle .right {
+    --push: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab :is(i, .lab-bar) {
+    transition: none;
+  }
+}
+@keyframes rattle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  30%,
+  50% {
+    transform: rotate(5deg);
+  }
+  20%,
+  40% {
+    transform: rotate(-5deg);
+  }
+  65%,
+  85% {
+    transform: rotate(2deg);
+  }
+  75% {
+    transform: rotate(-2deg);
+  }
+}
+@keyframes buzz {
+  40% {
+    transform: translateX(var(--push));
+  }
+}

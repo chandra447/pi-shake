@@ -1,0 +1,40 @@
+---
+title: Pointers and recovery
+description: How the model reads an original back, and where originals are stored.
+---
+
+A shake replaces old content with a pointer. It looks like this to the model:
+
+```text
+[shaken ~2100 tokens — recover: read path="~/.pi/agent/pi-shake/<session>/1f0c2a9b.txt" offset=4 limit=88]
+```
+
+`path`, `offset` and `limit` are the arguments of Pi's own `read` tool. When the model needs the content, it makes that call and gets exactly the original lines. Only that piece returns to the context.
+
+Nothing is restored automatically. The model decides when to follow a pointer. If it does not, ask it to read the original back.
+
+## What each kind looks like
+
+| What happened | What the model sees |
+|---|---|
+| Replaced | `[shaken ~2100 tokens — recover: …]` |
+| Shortened | The kept lines, then `[… 251 lines omitted (~3206 tokens before) — recover: …]` |
+| Large tool call | The call with blank text arguments, and `[collapsed 1 tool call (write) — recover: …]` as its result |
+| Image, with `/shake images` | `[image shaken]` |
+
+Dropped reasoning, and content removed by `/shake images` or `/shake thinking`, leaves no pointer to read back. The originals are still in the session file.
+
+## Recovery files
+
+Each shake writes one text file:
+
+```text
+~/.pi/agent/pi-shake/<session>/<id>.txt
+```
+
+- **They can contain secrets.** They hold raw tool output. On macOS and Linux, only your user can read them.
+- **They stay until you delete them.** pi-shake never cleans them up.
+- **If you delete one**, its pointers stop working. The originals are still in the session file.
+- **Very long originals** can exceed the limit of one `read`. The tool then tells the model where to continue.
+
+If Pi compacts after a shake, its summary is written from the pointers and not from the full originals.

@@ -1,0 +1,7 @@
+{
+  "pages": [
+    "---Start here---", "getting-started", "how-it-works",
+    "---Guides---", "auto-shake", "pointers",
+    "---Reference---", "commands", "settings", "troubleshooting"
+  ]
+}

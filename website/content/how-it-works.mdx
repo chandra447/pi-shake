@@ -1,0 +1,76 @@
+---
+title: How it works
+description: What a shake looks at, what it leaves alone, and how it decides.
+---
+
+A shake changes what the model receives in the next request. It uses fixed rules on your machine and never calls a model. Try it on a sample session:
+
+<ShakeLab />
+
+The sample ran through the real planner, so the pointers and token figures are what pi-shake produces for it.
+
+## The steps
+
+<Steps>
+<Step>
+
+### Set aside what is protected
+
+These are never touched:
+
+- the most recent 4,000 tokens or so, or 16,000 in an [automatic shake](./auto-shake.mdx)
+- your newest message
+- results of the `skill` tool, reads of `SKILL.md` files, and tools you list in the [settings](./settings.mdx)
+
+</Step>
+<Step>
+
+### Find the bulk
+
+| Content | Considered from |
+|---|---|
+| Tool results | 64 tokens |
+| Fenced code blocks and top-level XML blocks in messages | 400 tokens |
+| Tool calls with a large input, such as writing a long file | 200 tokens of input |
+| Reasoning | any size |
+
+</Step>
+<Step>
+
+### Decide what happens to each piece
+
+- **Reasoning** is dropped.
+- **Outdated file reads** become pointers. A read is outdated when the file was edited or read again later.
+- **Everything else is ranked.** The top 30 percent is shortened and the rest become pointers. Newer content ranks higher, and so do errors and file changes. With fewer than three pieces to rank, all of them become pointers.
+
+Shortened output keeps its first 6 lines, its last 4 and up to 10 notable lines in between, such as errors and function definitions.
+
+</Step>
+<Step>
+
+### Save the originals
+
+The originals go to a [recovery file](./pointers.mdx). If the file cannot be saved, the shake stops and nothing changes.
+
+</Step>
+<Step>
+
+### Change the context
+
+The edits are added to the session, and the next request is smaller.
+
+</Step>
+</Steps>
+
+## Your session file
+
+Pi stores each session as a JSONL file. A shake only adds lines to it:
+
+- one `context_edit` entry per changed message, which tells Pi to send different content for that message
+- one marker for the line in the transcript
+
+Earlier lines are never changed or removed. A resumed session stays shaken. To undo a shake, use `/tree` to go back to a point before it.
+
+## What it costs
+
+Providers cache the start of a conversation. A shake changes earlier messages, so the next request misses the cache from the first changed message onward. Requests after that are cached again, and smaller.

@@ -1,0 +1,59 @@
+---
+title: Getting started
+description: Install pi-shake, run your first shake and check what it did.
+---
+
+You need [Pi](https://pi.dev) 0.87 or later.
+
+<Steps>
+<Step>
+
+### Install
+
+```bash
+pi install npm:@chandra447/pi-shake
+```
+
+Then restart Pi, or run `/reload` in an open session.
+
+</Step>
+<Step>
+
+### Work as usual
+
+A shake needs something to remove, so let Pi read some files and run some commands first. The most recent 4,000 tokens or so are always left alone.
+
+</Step>
+<Step>
+
+### Shake
+
+When the agent is idle, type:
+
+```text
+/shake
+```
+
+One line in the transcript tells you the result. The model never sees it.
+
+```text
+◇ ~92k → ~74k tokens (18k freed, 20%)
+```
+
+</Step>
+<Step>
+
+### Carry on
+
+Keep chatting. If the model needs something that was shaken, it follows a [pointer](./pointers.mdx) and reads the original back.
+
+</Step>
+</Steps>
+
+## When to shake
+
+- **After a long stretch of tool use**, such as a debugging session with many test runs.
+- **Before a new task in the same session**, when the conversation matters but the old output does not.
+- **Before Pi compacts.** A shake keeps the conversation that a summary would replace. pi-shake can [do this for you](./auto-shake.mdx).
+
+Avoid shaking after every message. The next request after a shake [misses part of the prompt cache](./how-it-works.mdx#what-it-costs), so one large shake is cheaper than many small ones.
